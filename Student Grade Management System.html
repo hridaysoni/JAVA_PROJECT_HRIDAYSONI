@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)https://student-grade-management-system-tau.vercel.app/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Grade Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./Student Grade Management System_files/css2" rel="stylesheet">
+<style>
+/* =========================================================
+   CSS VARIABLES / DESIGN TOKENS
+   ========================================================= */
+:root{
+  --bg-1:#f7f8fc;
+  --bg-2:#eef1fb;
+  --bg-3:#e3e9fb;
+  --glass-bg: rgba(255,255,255,0.72);
+  --glass-bg-strong: rgba(255,255,255,0.92);
+  --glass-border: rgba(15,23,42,0.08);
+  --text-primary:#1e2233;
+  --text-secondary:#5b6178;
+  --text-muted:#8a90a8;
+  --accent-teal:#0d9488;
+  --accent-emerald:#059669;
+  --accent-rose:#e11d48;
+  --accent-amber:#d97706;
+  --accent-blue:#2563eb;
+  --accent-gold:#ca8a04;
+  --radius-sm:10px;
+  --radius-md:16px;
+  --radius-lg:24px;
+  --shadow-soft: 0 8px 28px rgba(30,41,89,0.08);
+  --shadow-hover: 0 18px 44px rgba(30,41,89,0.14);
+  --font-display:'Poppins', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --transition-fast: 0.18s ease;
+  --transition-med: 0.35s cubic-bezier(.4,0,.2,1);
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html{ scroll-behavior:smooth; }
+
+body{
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  min-height:100vh;
+  background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+  background-attachment: fixed;
+  position:relative;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(13,148,136,0.08), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(225,29,72,0.06), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(37,99,235,0.07), transparent 45%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background: rgba(15,23,42,0.05); }
+::-webkit-scrollbar-thumb{ background: linear-gradient(var(--accent-teal), var(--accent-blue)); border-radius:10px; }
+::-webkit-scrollbar-thumb:hover{ background: linear-gradient(var(--accent-emerald), var(--accent-blue)); }
+
+/* Focus states for accessibility */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, th[tabindex]:focus-visible{
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   LOADER
+   ========================================================= */
+#loader{
+  position:fixed; inset:0; z-index:9999;
+  display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px;
+  background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#loader.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+.loader-ring{
+  width:64px; height:64px; border-radius:50%;
+  border: 4px solid rgba(15,23,42,0.1);
+  border-top-color: var(--accent-teal);
+  animation: spin 0.9s linear infinite;
+}
+.loader-text{ font-family:var(--font-display); font-weight:600; letter-spacing:0.08em; color:var(--text-secondary); text-transform:uppercase; font-size:0.85rem; }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+
+/* =========================================================
+   LAYOUT
+   ========================================================= */
+.container{
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 60px;
+  position:relative;
+  z-index:1;
+}
+
+/* Header */
+header.app-header{
+  position:sticky; top:0; z-index:100;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: rgba(255,255,255,0.78);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 16px 24px;
+}
+.header-inner{
+  max-width:1400px; margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+.brand{ display:flex; align-items:center; gap:12px; }
+.brand-icon{
+  width:44px; height:44px; border-radius:12px;
+  background: linear-gradient(135deg, var(--accent-teal), var(--accent-blue));
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:800; font-size:1.2rem; color:#ffffff;
+  box-shadow: 0 4px 14px rgba(13,148,136,0.28);
+}
+.brand-text h1{ font-family:var(--font-display); font-size:1.15rem; font-weight:700; letter-spacing:-0.01em; }
+.brand-text p{ font-size:0.75rem; color:var(--text-secondary); }
+
+.header-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+
+/* Buttons */
+button{ font-family:var(--font-body); cursor:pointer; border:none; }
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:10px 18px; border-radius: var(--radius-sm);
+  font-size:0.85rem; font-weight:600; color:var(--text-primary);
+  background: var(--glass-bg); border:1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  transition: transform var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+.btn:hover{ transform: translateY(-2px); background: var(--glass-bg-strong); box-shadow: var(--shadow-soft); }
+.btn:active{ transform: translateY(0); }
+.btn-primary{ background: linear-gradient(135deg, var(--accent-teal), var(--accent-blue)); color:#ffffff; border:none; }
+.btn-primary:hover{ box-shadow: 0 10px 30px rgba(13,148,136,0.28); }
+.btn-danger{ background: linear-gradient(135deg, var(--accent-rose), #f43f5e); color:#fff; border:none; }
+.btn-danger:hover{ box-shadow: 0 10px 30px rgba(225,29,72,0.28); }
+.btn-ghost{ background:transparent; border:1px solid var(--glass-border); }
+.btn-sm{ padding:6px 12px; font-size:0.75rem; border-radius:8px; }
+.btn:disabled{ opacity:0.5; cursor:not-allowed; transform:none; }
+
+/* Section titles */
+.section-title{
+  font-family:var(--font-display); font-weight:700; font-size:1.25rem;
+  margin: 40px 0 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.section-title .dot{ width:8px; height:8px; border-radius:50%; background: var(--accent-teal); box-shadow:0 0 12px rgba(13,148,136,0.5); }
+.capacity-chip{
+  margin-left:auto; font-family:var(--font-body); font-size:0.72rem; font-weight:700;
+  padding:5px 12px; border-radius:20px; letter-spacing:0.02em;
+  background: rgba(37,99,235,0.1); color: var(--accent-blue); border:1px solid rgba(37,99,235,0.25);
+}
+.capacity-chip.near-limit{ background: rgba(217,119,6,0.12); color: var(--accent-amber); border-color: rgba(217,119,6,0.3); }
+.capacity-chip.at-limit{ background: rgba(225,29,72,0.12); color: var(--accent-rose); border-color: rgba(225,29,72,0.3); }
+
+/* Glass card base */
+.glass{
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: var(--shadow-soft);
+}
+
+/* =========================================================
+   DASHBOARD CARDS
+   ========================================================= */
+.dashboard-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap:16px;
+}
+.stat-card{
+  padding:20px; position:relative; overflow:hidden;
+  transition: transform var(--transition-med), box-shadow var(--transition-med);
+  animation: fadeSlideUp 0.5s ease both;
+}
+.stat-card:hover{ transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+.stat-card .stat-icon{ font-size:1.4rem; margin-bottom:10px; display:block; }
+.stat-card .stat-label{ font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.06em; font-weight:600; }
+.stat-card .stat-value{ font-family:var(--font-display); font-size:1.7rem; font-weight:700; margin-top:6px; }
+.stat-card.accent-teal .stat-value{ color: var(--accent-teal); }
+.stat-card.accent-rose .stat-value{ color: var(--accent-rose); }
+.stat-card.accent-amber .stat-value{ color: var(--accent-amber); }
+.stat-card.accent-blue .stat-value{ color: var(--accent-blue); }
+.stat-card.accent-gold .stat-value{ color: var(--accent-gold); }
+
+@keyframes fadeSlideUp{ from{ opacity:0; transform: translateY(14px); } to{ opacity:1; transform: translateY(0); } }
+
+/* =========================================================
+   TOPPER SECTION
+   ========================================================= */
+.topper-wrap{ padding:22px; display:flex; flex-wrap:wrap; gap:16px; }
+.topper-card{
+  flex:1 1 220px; padding:18px; border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(202,138,4,0.10), rgba(202,138,4,0.02));
+  border:1px solid rgba(202,138,4,0.3);
+  position:relative;
+}
+.gold-badge{
+  position:absolute; top:-10px; right:14px;
+  background: linear-gradient(135deg, var(--accent-gold), #f59e0b);
+  color:#3f2d00; font-weight:700; font-size:0.7rem;
+  padding:4px 10px; border-radius:20px; box-shadow: 0 4px 12px rgba(202,138,4,0.35);
+}
+.topper-card h3{ font-family:var(--font-display); font-size:1rem; margin-bottom:8px; color:var(--accent-gold); }
+.topper-card p{ font-size:0.85rem; color:var(--text-secondary); margin:2px 0; }
+.topper-card p strong{ color:var(--text-primary); }
+.topper-empty{ color:var(--text-muted); font-size:0.9rem; padding:10px; }
+
+/* =========================================================
+   FORM
+   ========================================================= */
+.form-card{ padding:28px; }
+.form-grid{
+  display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+  gap:18px;
+}
+.field{ display:flex; flex-direction:column; gap:6px; position:relative; }
+.field label{ font-size:0.78rem; font-weight:600; color:var(--text-secondary); }
+.field input, .field select{
+  font-family:var(--font-body);
+  background: rgba(15,23,42,0.035);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px; color:var(--text-primary); font-size:0.9rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.field input::placeholder{ color: rgba(30,34,51,0.35); }
+.field input:focus, .field select:focus{
+  outline:none; border-color: var(--accent-teal);
+  box-shadow: 0 0 0 3px rgba(13,148,136,0.15);
+}
+.field.invalid input, .field.invalid select{ border-color: var(--accent-rose); box-shadow: 0 0 0 3px rgba(225,29,72,0.15); }
+.field .error-msg{ font-size:0.72rem; color: var(--accent-rose); min-height:14px; display:none; }
+.field.invalid .error-msg{ display:block; }
+.field select option{ background:#ffffff; color:#1e2233; }
+.live-grade-preview{
+  display:flex; align-items:center; gap:10px; font-size:0.8rem; color:var(--text-secondary);
+}
+.grade-chip{
+  padding:3px 10px; border-radius:20px; font-weight:700; font-size:0.75rem;
+  background: rgba(15,23,42,0.06);
+}
+.form-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:22px; }
+
+/* =========================================================
+   CONTROLS: search / filter / sort
+   ========================================================= */
+.controls-bar{
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:18px 22px; margin-top:18px;
+}
+.search-box{ position:relative; flex:1 1 240px; }
+.search-box input{
+  width:100%; padding:11px 14px 11px 38px; border-radius: var(--radius-sm);
+  background: rgba(15,23,42,0.035); border:1px solid var(--glass-border); color:var(--text-primary); font-size:0.88rem;
+}
+.search-box input:focus{ outline:none; border-color: var(--accent-teal); }
+.search-box .icon{ position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:0.6; font-size:0.9rem; }
+.controls-bar select{
+  padding:10px 12px; border-radius: var(--radius-sm); background: rgba(15,23,42,0.035);
+  border:1px solid var(--glass-border); color:var(--text-primary); font-size:0.85rem;
+}
+.controls-bar select option{ background:#ffffff; color:#1e2233; }
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+.table-card{ margin-top:18px; overflow:hidden; }
+.table-scroll{ overflow-x:auto; max-height:560px; overflow-y:auto; }
+table{ width:100%; border-collapse:collapse; min-width:900px; }
+thead th{
+  position:sticky; top:0; z-index:5;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  text-align:left; padding:14px 16px; font-size:0.72rem; text-transform:uppercase;
+  letter-spacing:0.06em; color:var(--text-secondary); font-weight:700;
+  cursor:pointer; user-select:none; white-space:nowrap;
+  border-bottom:1px solid var(--glass-border);
+}
+thead th:hover{ color: var(--accent-teal); }
+thead th .sort-arrow{ margin-left:4px; opacity:0.5; font-size:0.7rem; }
+tbody tr{
+  transition: background var(--transition-fast);
+  animation: rowIn 0.4s ease both;
+}
+@keyframes rowIn{ from{ opacity:0; transform: translateX(-8px);} to{ opacity:1; transform:translateX(0);} }
+tbody tr:nth-child(even){ background: rgba(15,23,42,0.025); }
+tbody tr:hover{ background: rgba(13,148,136,0.06); }
+tbody td{ padding:13px 16px; font-size:0.85rem; border-bottom:1px solid rgba(15,23,42,0.06); white-space:nowrap; }
+.badge{ padding:4px 11px; border-radius:20px; font-size:0.72rem; font-weight:700; display:inline-block; }
+.badge-pass{ background: rgba(5,150,105,0.1); color: var(--accent-emerald); border:1px solid rgba(5,150,105,0.3); }
+.badge-fail{ background: rgba(225,29,72,0.1); color: var(--accent-rose); border:1px solid rgba(225,29,72,0.3); }
+.badge-grade{ background: rgba(37,99,235,0.1); color: var(--accent-blue); border:1px solid rgba(37,99,235,0.3); }
+.row-actions{ display:flex; gap:8px; }
+.icon-btn{
+  width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  background: rgba(15,23,42,0.045); border:1px solid var(--glass-border); font-size:0.9rem;
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+.icon-btn:hover{ transform: scale(1.1); }
+.icon-btn.edit-btn:hover{ background: rgba(37,99,235,0.16); }
+.icon-btn.delete-btn:hover{ background: rgba(225,29,72,0.16); }
+
+.empty-state{ text-align:center; padding:60px 20px; }
+.empty-state .emoji{ font-size:3rem; margin-bottom:14px; display:block; opacity:0.8; }
+.empty-state h3{ font-family:var(--font-display); font-size:1.1rem; margin-bottom:6px; }
+.empty-state p{ color:var(--text-secondary); font-size:0.88rem; }
+
+/* =========================================================
+   STATISTICS + CHARTS
+   ========================================================= */
+.two-col{ display:grid; grid-template-columns: 1fr 1fr; gap:18px; margin-top:18px; }
+@media (max-width: 860px){ .two-col{ grid-template-columns: 1fr; } }
+.stats-card, .chart-card{ padding:24px; }
+.stats-list{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top:12px; }
+.stats-item{ display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:10px; background: rgba(15,23,42,0.035); }
+.stats-item .k{ font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; }
+.stats-item .v{ font-family:var(--font-display); font-weight:700; font-size:1.05rem; }
+
+.chart-bars{ display:flex; align-items:flex-end; gap:14px; height:220px; margin-top:24px; padding:0 6px; }
+.chart-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:8px; }
+.bar{
+  width:100%; max-width:44px; border-radius:8px 8px 4px 4px;
+  background: linear-gradient(180deg, var(--accent-teal), var(--accent-blue));
+  transition: height 0.7s cubic-bezier(.4,0,.2,1);
+  height:0; position:relative;
+}
+.bar-count{ font-size:0.78rem; font-weight:700; }
+.bar-label{ font-size:0.72rem; color:var(--text-secondary); font-weight:600; }
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+#toast-container{
+  position:fixed; bottom:24px; right:24px; z-index:9998;
+  display:flex; flex-direction:column; gap:10px; max-width:340px;
+}
+.toast{
+  padding:14px 18px; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.95);
+  border:1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-hover);
+  display:flex; align-items:center; gap:10px;
+  animation: toastIn 0.35s ease, toastOut 0.35s ease 2.65s forwards;
+  font-size:0.85rem;
+}
+.toast.success{ border-left:4px solid var(--accent-emerald); }
+.toast.error{ border-left:4px solid var(--accent-rose); }
+.toast.info{ border-left:4px solid var(--accent-blue); }
+@keyframes toastIn{ from{ opacity:0; transform: translateX(40px);} to{ opacity:1; transform:translateX(0);} }
+@keyframes toastOut{ to{ opacity:0; transform: translateX(40px); } }
+
+/* =========================================================
+   CONFIRM MODAL
+   ========================================================= */
+.modal-overlay{
+  position:fixed; inset:0; background: rgba(30,41,64,0.35); backdrop-filter: blur(4px);
+  display:flex; align-items:center; justify-content:center; z-index:9997;
+  opacity:0; pointer-events:none; transition: opacity var(--transition-med);
+}
+.modal-overlay.active{ opacity:1; pointer-events:auto; }
+.modal-box{
+  padding:28px; max-width:380px; width:90%; text-align:center;
+  transform: scale(0.9); transition: transform var(--transition-med);
+}
+.modal-overlay.active .modal-box{ transform: scale(1); }
+.modal-box .modal-icon{ font-size:2.2rem; margin-bottom:12px; }
+.modal-box h3{ font-family:var(--font-display); font-size:1.1rem; margin-bottom:8px; }
+.modal-box p{ color:var(--text-secondary); font-size:0.88rem; margin-bottom:20px; }
+.modal-actions{ display:flex; gap:12px; justify-content:center; }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 640px){
+  .header-inner{ flex-direction:column; align-items:flex-start; }
+  .stats-list{ grid-template-columns:1fr; }
+  .chart-bars{ gap:8px; }
+}
+
+/* =========================================================
+   PRINT
+   ========================================================= */
+@media print{
+  header.app-header, .form-card, .controls-bar, .form-actions, .row-actions,
+  #toast-container, .modal-overlay, .header-actions, .no-print{ display:none !important; }
+  body{ background:#fff !important; color:#000 !important; }
+  .glass{ background:#fff !important; border:1px solid #ccc !important; box-shadow:none !important; backdrop-filter:none !important; }
+  .stat-value, h1, h2, h3, .section-title{ color:#000 !important; }
+  thead th{ background:#eee !important; color:#000 !important; }
+  tbody td{ color:#000 !important; }
+}
+
+.visually-hidden{
+  position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap;
+}
+</style>
+<link type="text/css" rel="stylesheet" href="chrome-extension://fheoggkfdfchfphceeifdbepaooicaho/css/mcafee_fonts.css"></head>
+<body>
+
+<!-- LOADING ANIMATION -->
+<div id="loader" aria-hidden="true" class="hidden">
+  <div class="loader-ring"></div>
+  <div class="loader-text">Loading Dashboard…</div>
+</div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">SG</div>
+      <div class="brand-text">
+        <h1>Student Grade Management</h1>
+        <p>Track, analyze &amp; report academic performance</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="exportJsonBtn" aria-label="Export students as JSON" fdprocessedid="3doyyy">⬇ JSON</button>
+      <button class="btn" id="exportCsvBtn" aria-label="Export students as CSV" fdprocessedid="o3zofl">⬇ CSV</button>
+      <button class="btn" id="importBtn" aria-label="Import students from JSON" fdprocessedid="rfpatc">⬆ Import</button>
+      <input type="file" id="importFileInput" accept=".json" class="visually-hidden" aria-hidden="true">
+      <button class="btn" id="printBtn" aria-label="Print report" fdprocessedid="0ykht">🖨 Print</button>
+      <button class="btn btn-danger" id="deleteAllBtn" aria-label="Delete all students" fdprocessedid="7ibvos">🗑 Delete All</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- DASHBOARD -->
+  <h2 class="section-title"><span class="dot"></span>Dashboard Overview</h2>
+  <div class="dashboard-grid" id="dashboardGrid" aria-live="polite">
+      <div class="glass stat-card accent-blue">
+        <span class="stat-icon">👥</span>
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value" title="22">22</div>
+      </div>
+    
+      <div class="glass stat-card accent-gold">
+        <span class="stat-icon">🏆</span>
+        <div class="stat-label">Highest Marks</div>
+        <div class="stat-value" title="99.0">99.0</div>
+      </div>
+    
+      <div class="glass stat-card accent-rose">
+        <span class="stat-icon">📉</span>
+        <div class="stat-label">Lowest Marks</div>
+        <div class="stat-value" title="39.0">39.0</div>
+      </div>
+    
+      <div class="glass stat-card accent-teal">
+        <span class="stat-icon">📊</span>
+        <div class="stat-label">Average Marks</div>
+        <div class="stat-value" title="72.5">72.5</div>
+      </div>
+    
+      <div class="glass stat-card accent-teal">
+        <span class="stat-icon">✅</span>
+        <div class="stat-label">Passed Students</div>
+        <div class="stat-value" title="19">19</div>
+      </div>
+    
+      <div class="glass stat-card accent-rose">
+        <span class="stat-icon">❌</span>
+        <div class="stat-label">Failed Students</div>
+        <div class="stat-value" title="3">3</div>
+      </div>
+    
+      <div class="glass stat-card accent-amber">
+        <span class="stat-icon">📈</span>
+        <div class="stat-label">Pass Percentage</div>
+        <div class="stat-value" title="86.4%">86.4%</div>
+      </div>
+    
+      <div class="glass stat-card accent-gold">
+        <span class="stat-icon">⭐</span>
+        <div class="stat-label">Topper Name</div>
+        <div class="stat-value" title="Harper Moore">Harper Moore</div>
+      </div>
+    
+      <div class="glass stat-card accent-gold">
+        <span class="stat-icon">🎯</span>
+        <div class="stat-label">Topper Marks</div>
+        <div class="stat-value" title="99.0">99.0</div>
+      </div>
+    </div>
+
+  <!-- TOPPER SECTION -->
+  <h2 class="section-title"><span class="dot"></span>Topper Highlights</h2>
+  <div class="glass topper-wrap" id="topperSection" aria-live="polite">
+      <div class="topper-card">
+        <span class="gold-badge">🏅 TOPPER</span>
+        <h3>Harper Moore</h3>
+        <p>Roll No: <strong>R-1013</strong></p>
+        <p>Subject: <strong>Computer Science</strong></p>
+        <p>Marks: <strong>99</strong></p>
+        <p>Grade: <strong>A+</strong></p>
+      </div>
+    </div>
+
+  <!-- FORM -->
+  <h2 class="section-title">
+    <span class="dot"></span><span id="formTitle">Add Student</span>
+    <span class="capacity-chip" id="capacityChip">22 / 100 students</span>
+  </h2>
+  <section class="glass form-card">
+    <form id="studentForm" novalidate="">
+      <input type="hidden" id="studentId">
+      <div class="form-grid">
+        <div class="field" id="field-name">
+          <label for="studentName">Student Name</label>
+          <input type="text" id="studentName" placeholder="e.g. Ava Thompson" autocomplete="off" fdprocessedid="6h649t">
+          <span class="error-msg">Student name is required.</span>
+        </div>
+        <div class="field" id="field-roll">
+          <label for="rollNumber">Roll Number</label>
+          <input type="text" id="rollNumber" placeholder="e.g. R-1024" autocomplete="off" fdprocessedid="tr26n">
+          <span class="error-msg">Roll number is required.</span>
+        </div>
+        <div class="field" id="field-subject">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject" placeholder="e.g. Mathematics" autocomplete="off" fdprocessedid="f7ogdb">
+          <span class="error-msg">Subject is required.</span>
+        </div>
+        <div class="field" id="field-marks">
+          <label for="marks">Marks (0–100)</label>
+          <input type="number" id="marks" placeholder="e.g. 87" min="0" max="100" step="0.5" fdprocessedid="na9i3f">
+          <span class="error-msg" id="marksError">Marks must be a number between 0 and 100.</span>
+          <div class="live-grade-preview">Live grade: <span class="grade-chip" id="livePreview">—</span></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="submitBtn" fdprocessedid="xeipti">➕ Add Student</button>
+        <button type="button" class="btn btn-ghost" id="resetFormBtn" fdprocessedid="bjqab">↺ Reset Form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- CONTROLS -->
+  <section class="glass controls-bar">
+    <div class="search-box">
+      <span class="icon" aria-hidden="true">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search by name, roll no, subject or grade…" aria-label="Search students" fdprocessedid="drkruf">
+    </div>
+    <select id="filterSelect" aria-label="Filter students" fdprocessedid="eeevbq">
+      <option value="all">All Students</option>
+      <option value="pass">Passed</option>
+      <option value="fail">Failed</option>
+      <option value="A+">Grade A+</option>
+      <option value="A">Grade A</option>
+      <option value="B">Grade B</option>
+      <option value="C">Grade C</option>
+      <option value="D">Grade D</option>
+      <option value="F">Grade F</option>
+    </select>
+    <select id="sortField" aria-label="Sort field" fdprocessedid="cu0ah">
+      <option value="id" selected="">ID</option>
+      <option value="date">Date Added</option>
+      <option value="name">Student Name</option>
+      <option value="roll">Roll Number</option>
+      <option value="marks">Marks</option>
+      <option value="grade">Grade</option>
+    </select>
+    <select id="sortDir" aria-label="Sort direction" fdprocessedid="m4ghj4">
+      <option value="asc" selected="">Ascending (1 → end)</option>
+      <option value="desc">Descending (end → 1)</option>
+    </select>
+  </section>
+
+  <!-- TABLE -->
+  <section class="glass table-card">
+    <div class="table-scroll" style="display: block;">
+      <table id="studentTable">
+        <thead>
+          <tr>
+            <th data-sort="id" tabindex="0">ID</th>
+            <th data-sort="name" tabindex="0">Student Name</th>
+            <th data-sort="roll" tabindex="0">Roll No.</th>
+            <th data-sort="subject" tabindex="0">Subject</th>
+            <th data-sort="marks" tabindex="0">Marks</th>
+            <th data-sort="grade" tabindex="0">Grade</th>
+            <th data-sort="status" tabindex="0">Status</th>
+            <th data-sort="date" tabindex="0">Date Added</th>
+            <th class="no-print">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+      <tr style="animation-delay:0s">
+        <td>#1</td>
+        <td>Ava Thompson</td>
+        <td>R-1001</td>
+        <td>Mathematics</td>
+        <td>96</td>
+        <td><span class="badge badge-grade">A+</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Jul 23, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Ava Thompson" data-id="1" data-action="edit" fdprocessedid="kcd4ql">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Ava Thompson" data-id="1" data-action="delete" fdprocessedid="mqs35">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.03s">
+        <td>#2</td>
+        <td>Liam Johnson</td>
+        <td>R-1002</td>
+        <td>Physics</td>
+        <td>88</td>
+        <td><span class="badge badge-grade">A</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Jul 25, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Liam Johnson" data-id="2" data-action="edit" fdprocessedid="9wejyp">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Liam Johnson" data-id="2" data-action="delete" fdprocessedid="rjkdw8">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.06s">
+        <td>#3</td>
+        <td>Sophia Martinez</td>
+        <td>R-1003</td>
+        <td>Chemistry</td>
+        <td>73</td>
+        <td><span class="badge badge-grade">B</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Jul 26, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Sophia Martinez" data-id="3" data-action="edit" fdprocessedid="sbhoce">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Sophia Martinez" data-id="3" data-action="delete" fdprocessedid="4rck66">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.09s">
+        <td>#4</td>
+        <td>Noah Williams</td>
+        <td>R-1004</td>
+        <td>English Literature</td>
+        <td>45</td>
+        <td><span class="badge badge-grade">F</span></td>
+        <td><span class="badge badge-fail">Fail</span></td>
+        <td>Jul 28, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Noah Williams" data-id="4" data-action="edit" fdprocessedid="ko4ce9">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Noah Williams" data-id="4" data-action="delete" fdprocessedid="bdh6m">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.12s">
+        <td>#5</td>
+        <td>Isabella Brown</td>
+        <td>R-1005</td>
+        <td>Biology</td>
+        <td>91</td>
+        <td><span class="badge badge-grade">A+</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Jul 29, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Isabella Brown" data-id="5" data-action="edit" fdprocessedid="huvl8g">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Isabella Brown" data-id="5" data-action="delete" fdprocessedid="num8wk">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.15s">
+        <td>#6</td>
+        <td>Mason Davis</td>
+        <td>R-1006</td>
+        <td>Computer Science</td>
+        <td>82</td>
+        <td><span class="badge badge-grade">A</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Jul 31, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Mason Davis" data-id="6" data-action="edit" fdprocessedid="qwi38c">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Mason Davis" data-id="6" data-action="delete" fdprocessedid="et7ta1">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.18s">
+        <td>#7</td>
+        <td>Mia Garcia</td>
+        <td>R-1007</td>
+        <td>History</td>
+        <td>67</td>
+        <td><span class="badge badge-grade">C</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 1, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Mia Garcia" data-id="7" data-action="edit" fdprocessedid="sb1um">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Mia Garcia" data-id="7" data-action="delete" fdprocessedid="lfk0ta">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.21s">
+        <td>#8</td>
+        <td>Ethan Rodriguez</td>
+        <td>R-1008</td>
+        <td>Geography</td>
+        <td>58</td>
+        <td><span class="badge badge-grade">D</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 3, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Ethan Rodriguez" data-id="8" data-action="edit" fdprocessedid="9ema0e">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Ethan Rodriguez" data-id="8" data-action="delete" fdprocessedid="jwzi7">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.24s">
+        <td>#9</td>
+        <td>Amelia Wilson</td>
+        <td>R-1009</td>
+        <td>Mathematics</td>
+        <td>39</td>
+        <td><span class="badge badge-grade">F</span></td>
+        <td><span class="badge badge-fail">Fail</span></td>
+        <td>Aug 4, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Amelia Wilson" data-id="9" data-action="edit" fdprocessedid="9b30ma">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Amelia Wilson" data-id="9" data-action="delete" fdprocessedid="zh4fj2">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.27s">
+        <td>#10</td>
+        <td>James Anderson</td>
+        <td>R-1010</td>
+        <td>Physics</td>
+        <td>77</td>
+        <td><span class="badge badge-grade">B</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 6, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit James Anderson" data-id="10" data-action="edit" fdprocessedid="daapjp">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete James Anderson" data-id="10" data-action="delete" fdprocessedid="59kpg">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.3s">
+        <td>#11</td>
+        <td>Charlotte Thomas</td>
+        <td>R-1011</td>
+        <td>Chemistry</td>
+        <td>85</td>
+        <td><span class="badge badge-grade">A</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 7, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Charlotte Thomas" data-id="11" data-action="edit" fdprocessedid="i4ap1s">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Charlotte Thomas" data-id="11" data-action="delete" fdprocessedid="mufdg">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.32999999999999996s">
+        <td>#12</td>
+        <td>Benjamin Taylor</td>
+        <td>R-1012</td>
+        <td>Biology</td>
+        <td>62</td>
+        <td><span class="badge badge-grade">C</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 9, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Benjamin Taylor" data-id="12" data-action="edit" fdprocessedid="rgtbav">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Benjamin Taylor" data-id="12" data-action="delete" fdprocessedid="1k2ukw">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.36s">
+        <td>#13</td>
+        <td>Harper Moore</td>
+        <td>R-1013</td>
+        <td>Computer Science</td>
+        <td>99</td>
+        <td><span class="badge badge-grade">A+</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 10, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Harper Moore" data-id="13" data-action="edit" fdprocessedid="b49lrr">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Harper Moore" data-id="13" data-action="delete" fdprocessedid="ihp3im">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.39s">
+        <td>#14</td>
+        <td>Lucas Jackson</td>
+        <td>R-1014</td>
+        <td>English Literature</td>
+        <td>71</td>
+        <td><span class="badge badge-grade">B</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 12, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Lucas Jackson" data-id="14" data-action="edit" fdprocessedid="8hcj3e">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Lucas Jackson" data-id="14" data-action="delete" fdprocessedid="41jzug">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.42s">
+        <td>#15</td>
+        <td>Evelyn White</td>
+        <td>R-1015</td>
+        <td>History</td>
+        <td>54</td>
+        <td><span class="badge badge-grade">D</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 13, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Evelyn White" data-id="15" data-action="edit" fdprocessedid="8n9in">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Evelyn White" data-id="15" data-action="delete" fdprocessedid="wrk4ti">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.44999999999999996s">
+        <td>#16</td>
+        <td>Alexander Harris</td>
+        <td>R-1016</td>
+        <td>Geography</td>
+        <td>80</td>
+        <td><span class="badge badge-grade">A</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 15, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Alexander Harris" data-id="16" data-action="edit" fdprocessedid="u6vt6c">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Alexander Harris" data-id="16" data-action="delete" fdprocessedid="ntiws5q">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.48s">
+        <td>#17</td>
+        <td>Abigail Martin</td>
+        <td>R-1017</td>
+        <td>Mathematics</td>
+        <td>66</td>
+        <td><span class="badge badge-grade">C</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 16, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Abigail Martin" data-id="17" data-action="edit" fdprocessedid="qsve38a">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Abigail Martin" data-id="17" data-action="delete" fdprocessedid="hzqxb">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.51s">
+        <td>#18</td>
+        <td>Henry Thompson</td>
+        <td>R-1018</td>
+        <td>Physics</td>
+        <td>48</td>
+        <td><span class="badge badge-grade">F</span></td>
+        <td><span class="badge badge-fail">Fail</span></td>
+        <td>Aug 18, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Henry Thompson" data-id="18" data-action="edit" fdprocessedid="28b01l">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Henry Thompson" data-id="18" data-action="delete" fdprocessedid="j239j">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.54s">
+        <td>#19</td>
+        <td>Emily Clark</td>
+        <td>R-1019</td>
+        <td>Chemistry</td>
+        <td>93</td>
+        <td><span class="badge badge-grade">A+</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 19, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Emily Clark" data-id="19" data-action="edit" fdprocessedid="qfgr1r">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Emily Clark" data-id="19" data-action="delete" fdprocessedid="lybau">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.57s">
+        <td>#20</td>
+        <td>Daniel Lewis</td>
+        <td>R-1020</td>
+        <td>Biology</td>
+        <td>75</td>
+        <td><span class="badge badge-grade">B</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 21, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Daniel Lewis" data-id="20" data-action="edit" fdprocessedid="7r535r">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Daniel Lewis" data-id="20" data-action="delete" fdprocessedid="a2ikds">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.6s">
+        <td>#21</td>
+        <td>Ella Walker</td>
+        <td>R-1021</td>
+        <td>Computer Science</td>
+        <td>89</td>
+        <td><span class="badge badge-grade">A</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 22, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Ella Walker" data-id="21" data-action="edit" fdprocessedid="2neegf">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Ella Walker" data-id="21" data-action="delete" fdprocessedid="awppsu">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    
+      <tr style="animation-delay:0.6s">
+        <td>#22</td>
+        <td>Michael Hall</td>
+        <td>R-1022</td>
+        <td>English Literature</td>
+        <td>57</td>
+        <td><span class="badge badge-grade">D</span></td>
+        <td><span class="badge badge-pass">Pass</span></td>
+        <td>Aug 24, 2026</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit Michael Hall" data-id="22" data-action="edit" fdprocessedid="3cvjqs">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete Michael Hall" data-id="22" data-action="delete" fdprocessedid="838rt9">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="emptyState" style="display:none;"><span class="emoji">🎓</span><h3>No students yet</h3><p>Add your first student above to start tracking grades.</p></div>
+  </section>
+
+  <!-- STATISTICS + CHART -->
+  <div class="two-col">
+    <section class="glass stats-card">
+      <h2 class="section-title" style="margin-top:0;"><span class="dot"></span>Statistics</h2>
+      <div class="stats-list" id="statsList">
+      <div class="stats-item"><span class="k">Total Students</span><span class="v">22</span></div>
+    
+      <div class="stats-item"><span class="k">Total Marks</span><span class="v">1595.0</span></div>
+    
+      <div class="stats-item"><span class="k">Highest Marks</span><span class="v">99.0</span></div>
+    
+      <div class="stats-item"><span class="k">Lowest Marks</span><span class="v">39.0</span></div>
+    
+      <div class="stats-item"><span class="k">Average Marks</span><span class="v">72.50</span></div>
+    
+      <div class="stats-item"><span class="k">Median Marks</span><span class="v">74.00</span></div>
+    
+      <div class="stats-item"><span class="k">Pass %</span><span class="v">86.4%</span></div>
+    
+      <div class="stats-item"><span class="k">Fail %</span><span class="v">13.6%</span></div>
+    
+      <div class="stats-item"><span class="k">Number Passed</span><span class="v">19</span></div>
+    
+      <div class="stats-item"><span class="k">Number Failed</span><span class="v">3</span></div>
+    </div>
+    </section>
+    <section class="glass chart-card">
+      <h2 class="section-title" style="margin-top:0;"><span class="dot"></span>Grade Distribution</h2>
+      <div class="chart-bars" id="chartBars">
+      <div class="chart-col">
+        <span class="bar-count">4</span>
+        <div class="bar" data-height="80" style="height: 80%;"></div>
+        <span class="bar-label">A+</span>
+      </div>
+    
+      <div class="chart-col">
+        <span class="bar-count">5</span>
+        <div class="bar" data-height="100" style="height: 100%;"></div>
+        <span class="bar-label">A</span>
+      </div>
+    
+      <div class="chart-col">
+        <span class="bar-count">4</span>
+        <div class="bar" data-height="80" style="height: 80%;"></div>
+        <span class="bar-label">B</span>
+      </div>
+    
+      <div class="chart-col">
+        <span class="bar-count">3</span>
+        <div class="bar" data-height="60" style="height: 60%;"></div>
+        <span class="bar-label">C</span>
+      </div>
+    
+      <div class="chart-col">
+        <span class="bar-count">3</span>
+        <div class="bar" data-height="60" style="height: 60%;"></div>
+        <span class="bar-label">D</span>
+      </div>
+    
+      <div class="chart-col">
+        <span class="bar-count">3</span>
+        <div class="bar" data-height="60" style="height: 60%;"></div>
+        <span class="bar-label">F</span>
+      </div>
+    </div>
+    </section>
+  </div>
+
+</main>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="glass modal-box">
+    <div class="modal-icon">⚠️</div>
+    <h3 id="modalTitle">Are you sure?</h3>
+    <p id="modalMessage">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancelBtn" fdprocessedid="odlhfi">Cancel</button>
+      <button class="btn btn-danger" id="modalConfirmBtn" fdprocessedid="pf0op9">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =============================================================
+   STUDENT GRADE MANAGEMENT SYSTEM — APPLICATION LOGIC
+   ============================================================= */
+(function(){
+  'use strict';
+
+  /* ---------- STATE ---------- */
+  let students = [];          // main data array
+  let editingId = null;       // id currently being edited (null = add mode)
+  let nextId = 1;              // auto-increment id counter
+  let confirmCallback = null; // callback stored for confirmation modal
+
+  const MAX_STUDENTS = 100; // hard cap on total student records
+  const STORAGE_KEY = 'sgms_students_v1';
+  const ID_KEY = 'sgms_next_id_v1';
+
+  /* ---------- DOM REFERENCES ---------- */
+  const form = document.getElementById('studentForm');
+  const nameInput = document.getElementById('studentName');
+  const rollInput = document.getElementById('rollNumber');
+  const subjectInput = document.getElementById('subject');
+  const marksInput = document.getElementById('marks');
+  const studentIdInput = document.getElementById('studentId');
+  const submitBtn = document.getElementById('submitBtn');
+  const formTitle = document.getElementById('formTitle');
+  const livePreview = document.getElementById('livePreview');
+
+  const tableBody = document.getElementById('tableBody');
+  const emptyState = document.getElementById('emptyState');
+  const dashboardGrid = document.getElementById('dashboardGrid');
+  const topperSection = document.getElementById('topperSection');
+  const statsList = document.getElementById('statsList');
+  const chartBars = document.getElementById('chartBars');
+
+  const searchInput = document.getElementById('searchInput');
+  const filterSelect = document.getElementById('filterSelect');
+  const sortField = document.getElementById('sortField');
+  const sortDir = document.getElementById('sortDir');
+
+  const toastContainer = document.getElementById('toast-container');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalMessage = document.getElementById('modalMessage');
+  const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+  const modalCancelBtn = document.getElementById('modalCancelBtn');
+
+  let currentSort = { field: 'id', dir: 'asc' };
+
+  /* =============================================================
+     GRADE CALCULATION
+     ============================================================= */
+  function calculateGrade(marks){
+    if(marks >= 90) return 'A+';
+    if(marks >= 80) return 'A';
+    if(marks >= 70) return 'B';
+    if(marks >= 60) return 'C';
+    if(marks >= 50) return 'D';
+    return 'F';
+  }
+
+  function calculateStatus(grade){
+    return grade === 'F' ? 'Fail' : 'Pass';
+  }
+
+  /* =============================================================
+     VALIDATION
+     ============================================================= */
+  function setFieldError(fieldId, show){
+    const el = document.getElementById(fieldId);
+    if(!el) return;
+    el.classList.toggle('invalid', show);
+  }
+
+  function validateForm(){
+    let valid = true;
+    const name = nameInput.value.trim();
+    const roll = rollInput.value.trim();
+    const subject = subjectInput.value.trim();
+    const marksRaw = marksInput.value.trim();
+
+    // Name
+    if(!name){ setFieldError('field-name', true); valid = false; } else { setFieldError('field-name', false); }
+
+    // Roll number
+    if(!roll){
+      setFieldError('field-roll', true); valid = false;
+    } else {
+      // Check duplicate roll numbers (ignore the record currently being edited)
+      const duplicate = students.some(s => s.roll.toLowerCase() === roll.toLowerCase() && s.id !== editingId);
+      if(duplicate){
+        document.querySelector('#field-roll .error-msg').textContent = 'This roll number already exists.';
+        setFieldError('field-roll', true);
+        valid = false;
+      } else {
+        document.querySelector('#field-roll .error-msg').textContent = 'Roll number is required.';
+        setFieldError('field-roll', false);
+      }
+    }
+
+    // Subject
+    if(!subject){ setFieldError('field-subject', true); valid = false; } else { setFieldError('field-subject', false); }
+
+    // Marks
+    const marksNum = parseFloat(marksRaw);
+    const marksErrorEl = document.getElementById('marksError');
+    if(marksRaw === '' || isNaN(marksNum)){
+      marksErrorEl.textContent = 'Marks are required and must be numeric.';
+      setFieldError('field-marks', true); valid = false;
+    } else if(marksNum < 0 || marksNum > 100){
+      marksErrorEl.textContent = 'Marks must be between 0 and 100.';
+      setFieldError('field-marks', true); valid = false;
+    } else {
+      setFieldError('field-marks', false);
+    }
+
+    return valid;
+  }
+
+  /* Live grade preview + inline numeric guard */
+  marksInput.addEventListener('input', () => {
+    const val = parseFloat(marksInput.value);
+    if(!isNaN(val) && val >= 0 && val <= 100){
+      const g = calculateGrade(val);
+      livePreview.textContent = g;
+      livePreview.style.color = g === 'F' ? 'var(--accent-rose)' : 'var(--accent-emerald)';
+    } else {
+      livePreview.textContent = '—';
+      livePreview.style.color = 'var(--text-secondary)';
+    }
+  });
+
+  /* =============================================================
+     CRUD OPERATIONS
+     ============================================================= */
+  function addStudent(data){
+    if(students.length >= MAX_STUDENTS){
+      showToast('error', `Student limit reached (${MAX_STUDENTS} max). Delete a record before adding a new one.`);
+      return;
+    }
+    const grade = calculateGrade(data.marks);
+    const status = calculateStatus(grade);
+    const record = {
+      id: nextId++,
+      name: data.name,
+      roll: data.roll,
+      subject: data.subject,
+      marks: data.marks,
+      grade,
+      status,
+      date: new Date().toISOString()
+    };
+    students.push(record);
+    saveToLocalStorage();
+    renderAll();
+    showToast('success', `Student "${record.name}" added successfully.`);
+  }
+
+  function updateStudent(id, data){
+    const idx = students.findIndex(s => s.id === id);
+    if(idx === -1) return;
+    const grade = calculateGrade(data.marks);
+    const status = calculateStatus(grade);
+    students[idx] = {
+      ...students[idx],
+      name: data.name,
+      roll: data.roll,
+      subject: data.subject,
+      marks: data.marks,
+      grade,
+      status
+    };
+    saveToLocalStorage();
+    renderAll();
+    showToast('success', `Student "${data.name}" updated successfully.`);
+  }
+
+  function deleteStudent(id){
+    const student = students.find(s => s.id === id);
+    if(!student) return;
+    showConfirmation(
+      'Delete Student',
+      `Are you sure you want to delete "${student.name}"? This cannot be undone.`,
+      () => {
+        students = students.filter(s => s.id !== id);
+        saveToLocalStorage();
+        renderAll();
+        showToast('success', `Student "${student.name}" deleted.`);
+        if(editingId === id) resetForm();
+      }
+    );
+  }
+
+  function deleteAllStudents(){
+    if(students.length === 0){
+      showToast('info', 'There are no students to delete.');
+      return;
+    }
+    showConfirmation(
+      'Delete All Students',
+      `This will permanently remove all ${students.length} student records. Continue?`,
+      () => {
+        students = [];
+        saveToLocalStorage();
+        renderAll();
+        showToast('success', 'All student records deleted.');
+        resetForm();
+      }
+    );
+  }
+
+  function resetForm(){
+    form.reset();
+    editingId = null;
+    studentIdInput.value = '';
+    formTitle.textContent = 'Add Student';
+    livePreview.textContent = '—';
+    livePreview.style.color = 'var(--text-secondary)';
+    ['field-name','field-roll','field-subject','field-marks'].forEach(f => setFieldError(f, false));
+    updateCapacityUI();
+  }
+
+  function editStudent(id){
+    const student = students.find(s => s.id === id);
+    if(!student) return;
+    editingId = id;
+    studentIdInput.value = id;
+    nameInput.value = student.name;
+    rollInput.value = student.roll;
+    subjectInput.value = student.subject;
+    marksInput.value = student.marks;
+    livePreview.textContent = student.grade;
+    livePreview.style.color = student.grade === 'F' ? 'var(--accent-rose)' : 'var(--accent-emerald)';
+    formTitle.textContent = 'Edit Student';
+    submitBtn.disabled = false;
+    submitBtn.textContent = '💾 Update Student';
+    window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+    nameInput.focus();
+  }
+
+  function handleSaveStudent(){
+    if(editingId === null && students.length >= MAX_STUDENTS){
+      showToast('error', `Student limit reached (${MAX_STUDENTS} max). Delete a record before adding a new one.`);
+      return;
+    }
+    if(!validateForm()){
+      showToast('error', 'Please fix the highlighted fields before saving.');
+      return;
+    }
+    const data = {
+      name: nameInput.value.trim(),
+      roll: rollInput.value.trim(),
+      subject: subjectInput.value.trim(),
+      marks: parseFloat(marksInput.value)
+    };
+    if(editingId !== null){
+      updateStudent(editingId, data);
+    } else {
+      addStudent(data);
+    }
+    resetForm();
+  }
+
+  // Use a plain button click rather than native form "submit" so this keeps
+  // working even inside sandboxed preview iframes that block form submission.
+  submitBtn.addEventListener('click', handleSaveStudent);
+
+  // Still allow pressing Enter inside a text field to save, without
+  // triggering the browser's native (and potentially blocked) form submit.
+  form.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && e.target.tagName === 'INPUT'){
+      e.preventDefault();
+      handleSaveStudent();
+    }
+  });
+
+  // Belt-and-suspenders: also handle a native submit event if it does fire.
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSaveStudent();
+  });
+
+  document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+  document.getElementById('deleteAllBtn').addEventListener('click', deleteAllStudents);
+
+  /* =============================================================
+     STATISTICS
+     ============================================================= */
+  function calculateAverage(list){
+    if(list.length === 0) return 0;
+    const sum = list.reduce((acc, s) => acc + s.marks, 0);
+    return sum / list.length;
+  }
+
+  function calculateMedian(list){
+    if(list.length === 0) return 0;
+    const sorted = [...list].map(s => s.marks).sort((a,b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  function calculatePassPercentage(list){
+    if(list.length === 0) return 0;
+    const passed = list.filter(s => s.status === 'Pass').length;
+    return (passed / list.length) * 100;
+  }
+
+  function findTopper(list){
+    if(list.length === 0) return [];
+    const max = Math.max(...list.map(s => s.marks));
+    return list.filter(s => s.marks === max);
+  }
+
+  function calculateStatistics(){
+    const total = students.length;
+    const marksArr = students.map(s => s.marks);
+    const totalMarks = marksArr.reduce((a,b) => a+b, 0);
+    const highest = total ? Math.max(...marksArr) : 0;
+    const lowest = total ? Math.min(...marksArr) : 0;
+    const average = calculateAverage(students);
+    const median = calculateMedian(students);
+    const passCount = students.filter(s => s.status === 'Pass').length;
+    const failCount = total - passCount;
+    const passPct = calculatePassPercentage(students);
+    const failPct = total ? 100 - passPct : 0;
+
+    return { total, totalMarks, highest, lowest, average, median, passCount, failCount, passPct, failPct };
+  }
+
+  /* =============================================================
+     RENDER: DASHBOARD
+     ============================================================= */
+  function updateCapacityUI(){
+    const chip = document.getElementById('capacityChip');
+    const count = students.length;
+    chip.textContent = `${count} / ${MAX_STUDENTS} students`;
+    chip.classList.remove('near-limit', 'at-limit');
+    if(count >= MAX_STUDENTS) chip.classList.add('at-limit');
+    else if(count >= MAX_STUDENTS - 10) chip.classList.add('near-limit');
+
+    // Disable "Add" (not "Update") when the roster is full
+    const atLimit = count >= MAX_STUDENTS;
+    if(editingId === null){
+      submitBtn.disabled = atLimit;
+      submitBtn.textContent = atLimit ? '🚫 Limit Reached (100)' : '➕ Add Student';
+    }
+  }
+
+  function renderDashboard(){
+    const stats = calculateStatistics();
+    const toppers = findTopper(students);
+    const topperName = toppers.length ? toppers.map(t => t.name).join(', ') : '—';
+    const topperMarks = toppers.length ? toppers[0].marks : 0;
+
+    const cards = [
+      { icon:'👥', label:'Total Students', value: stats.total, cls:'accent-blue' },
+      { icon:'🏆', label:'Highest Marks', value: stats.total ? stats.highest.toFixed(1) : '—', cls:'accent-gold' },
+      { icon:'📉', label:'Lowest Marks', value: stats.total ? stats.lowest.toFixed(1) : '—', cls:'accent-rose' },
+      { icon:'📊', label:'Average Marks', value: stats.total ? stats.average.toFixed(1) : '—', cls:'accent-teal' },
+      { icon:'✅', label:'Passed Students', value: stats.passCount, cls:'accent-teal' },
+      { icon:'❌', label:'Failed Students', value: stats.failCount, cls:'accent-rose' },
+      { icon:'📈', label:'Pass Percentage', value: stats.total ? stats.passPct.toFixed(1) + '%' : '—', cls:'accent-amber' },
+      { icon:'⭐', label:'Topper Name', value: topperName, cls:'accent-gold' },
+      { icon:'🎯', label:'Topper Marks', value: stats.total ? topperMarks.toFixed(1) : '—', cls:'accent-gold' },
+    ];
+
+    dashboardGrid.innerHTML = cards.map(c => `
+      <div class="glass stat-card ${c.cls}">
+        <span class="stat-icon">${c.icon}</span>
+        <div class="stat-label">${c.label}</div>
+        <div class="stat-value" title="${String(c.value)}">${c.value}</div>
+      </div>
+    `).join('');
+  }
+
+  /* =============================================================
+     RENDER: TOPPER SECTION
+     ============================================================= */
+  function renderTopperSection(){
+    const toppers = findTopper(students);
+    if(toppers.length === 0){
+      topperSection.innerHTML = '<p class="topper-empty">No students yet — add a record to see the topper.</p>';
+      return;
+    }
+    topperSection.innerHTML = toppers.map(t => `
+      <div class="topper-card">
+        <span class="gold-badge">🏅 TOPPER</span>
+        <h3>${escapeHtml(t.name)}</h3>
+        <p>Roll No: <strong>${escapeHtml(t.roll)}</strong></p>
+        <p>Subject: <strong>${escapeHtml(t.subject)}</strong></p>
+        <p>Marks: <strong>${t.marks}</strong></p>
+        <p>Grade: <strong>${t.grade}</strong></p>
+      </div>
+    `).join('');
+  }
+
+  /* =============================================================
+     RENDER: STATISTICS PANEL
+     ============================================================= */
+  function renderStatistics(){
+    const s = calculateStatistics();
+    const items = [
+      { k:'Total Students', v: s.total },
+      { k:'Total Marks', v: s.totalMarks.toFixed(1) },
+      { k:'Highest Marks', v: s.total ? s.highest.toFixed(1) : '—' },
+      { k:'Lowest Marks', v: s.total ? s.lowest.toFixed(1) : '—' },
+      { k:'Average Marks', v: s.total ? s.average.toFixed(2) : '—' },
+      { k:'Median Marks', v: s.total ? s.median.toFixed(2) : '—' },
+      { k:'Pass %', v: s.total ? s.passPct.toFixed(1) + '%' : '—' },
+      { k:'Fail %', v: s.total ? s.failPct.toFixed(1) + '%' : '—' },
+      { k:'Number Passed', v: s.passCount },
+      { k:'Number Failed', v: s.failCount },
+    ];
+    statsList.innerHTML = items.map(i => `
+      <div class="stats-item"><span class="k">${i.k}</span><span class="v">${i.v}</span></div>
+    `).join('');
+  }
+
+  /* =============================================================
+     RENDER: GRADE DISTRIBUTION CHART
+     ============================================================= */
+  function renderCharts(){
+    const grades = ['A+','A','B','C','D','F'];
+    const counts = grades.map(g => students.filter(s => s.grade === g).length);
+    const maxCount = Math.max(...counts, 1);
+
+    chartBars.innerHTML = grades.map((g, i) => `
+      <div class="chart-col">
+        <span class="bar-count">${counts[i]}</span>
+        <div class="bar" data-height="${(counts[i] / maxCount) * 100}"></div>
+        <span class="bar-label">${g}</span>
+      </div>
+    `).join('');
+
+    // animate bars after insertion
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.bar').forEach(bar => {
+        const h = bar.getAttribute('data-height');
+        bar.style.height = h + '%';
+      });
+    });
+  }
+
+  /* =============================================================
+     RENDER: TABLE (with search / filter / sort applied)
+     ============================================================= */
+  function getProcessedStudents(){
+    let list = [...students];
+
+    // SEARCH
+    const q = searchInput.value.trim().toLowerCase();
+    if(q){
+      list = list.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.roll.toLowerCase().includes(q) ||
+        s.subject.toLowerCase().includes(q) ||
+        s.grade.toLowerCase().includes(q)
+      );
+    }
+
+    // FILTER
+    const f = filterSelect.value;
+    if(f === 'pass') list = list.filter(s => s.status === 'Pass');
+    else if(f === 'fail') list = list.filter(s => s.status === 'Fail');
+    else if(['A+','A','B','C','D','F'].includes(f)) list = list.filter(s => s.grade === f);
+
+    // SORT
+    const field = currentSort.field;
+    const dir = currentSort.dir === 'asc' ? 1 : -1;
+    list.sort((a, b) => {
+      let av, bv;
+      switch(field){
+        case 'name': av = a.name.toLowerCase(); bv = b.name.toLowerCase(); break;
+        case 'roll': av = a.roll.toLowerCase(); bv = b.roll.toLowerCase(); break;
+        case 'marks': av = a.marks; bv = b.marks; break;
+        case 'grade': av = a.grade; bv = b.grade; break;
+        case 'id': av = a.id; bv = b.id; break;
+        default: av = a.date; bv = b.date;
+      }
+      if(av < bv) return -1 * dir;
+      if(av > bv) return 1 * dir;
+      return 0;
+    });
+
+    return list;
+  }
+
+  function renderTable(){
+    const list = getProcessedStudents();
+
+    if(students.length === 0){
+      tableBody.innerHTML = '';
+      emptyState.style.display = 'block';
+      document.querySelector('.table-scroll').style.display = 'none';
+      return;
+    }
+    document.querySelector('.table-scroll').style.display = 'block';
+    emptyState.style.display = list.length === 0 ? 'block' : 'none';
+    if(list.length === 0){
+      tableBody.innerHTML = '';
+      emptyState.innerHTML = '<span class="emoji">🔍</span><h3>No matching records</h3><p>Try adjusting your search or filter.</p>';
+      return;
+    } else {
+      emptyState.innerHTML = '<span class="emoji">🎓</span><h3>No students yet</h3><p>Add your first student above to start tracking grades.</p>';
+    }
+
+    tableBody.innerHTML = list.map((s, i) => `
+      <tr style="animation-delay:${Math.min(i * 0.03, 0.6)}s">
+        <td>#${s.id}</td>
+        <td>${escapeHtml(s.name)}</td>
+        <td>${escapeHtml(s.roll)}</td>
+        <td>${escapeHtml(s.subject)}</td>
+        <td>${s.marks}</td>
+        <td><span class="badge badge-grade">${s.grade}</span></td>
+        <td><span class="badge ${s.status === 'Pass' ? 'badge-pass' : 'badge-fail'}">${s.status}</span></td>
+        <td>${formatDate(s.date)}</td>
+        <td class="no-print">
+          <div class="row-actions">
+            <button class="icon-btn edit-btn" aria-label="Edit ${escapeHtml(s.name)}" data-id="${s.id}" data-action="edit">✏️</button>
+            <button class="icon-btn delete-btn" aria-label="Delete ${escapeHtml(s.name)}" data-id="${s.id}" data-action="delete">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // Event delegation for row action buttons
+  tableBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if(!btn) return;
+    const id = parseInt(btn.getAttribute('data-id'), 10);
+    const action = btn.getAttribute('data-action');
+    if(action === 'edit') editStudent(id);
+    if(action === 'delete') deleteStudent(id);
+  });
+
+  /* =============================================================
+     SEARCH / FILTER / SORT LISTENERS
+     ============================================================= */
+  function searchStudents(){ renderTable(); }
+  function filterStudents(){ renderTable(); }
+  function sortStudents(field, dir){
+    currentSort = { field, dir };
+    renderTable();
+  }
+
+  searchInput.addEventListener('input', searchStudents);
+  filterSelect.addEventListener('change', filterStudents);
+  sortField.addEventListener('change', () => sortStudents(sortField.value, sortDir.value));
+  sortDir.addEventListener('change', () => sortStudents(sortField.value, sortDir.value));
+
+  document.querySelectorAll('thead th[data-sort]').forEach(th => {
+    th.setAttribute('tabindex', '0');
+    th.addEventListener('click', () => {
+      const field = th.getAttribute('data-sort');
+      const newDir = (currentSort.field === field && currentSort.dir === 'asc') ? 'desc' : 'asc';
+      sortField.value = ['id','name','roll','marks','grade','date'].includes(field) ? field : 'id';
+      sortDir.value = newDir;
+      sortStudents(field, newDir);
+    });
+    th.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); th.click(); }
+    });
+  });
+
+  /* =============================================================
+     LOCAL STORAGE
+     ============================================================= */
+  /* =============================================================
+     STORAGE ADAPTER
+     Falls back to an in-memory store if localStorage is blocked
+     (e.g. sandboxed preview iframes) so Add/Edit/Delete always
+     work during the session even when persistence isn't possible.
+     ============================================================= */
+  const memoryStore = {};
+  let persistenceAvailable = true;
+  let persistenceWarningShown = false;
+
+  function isLocalStorageAvailable(){
+    try{
+      const testKey = '__sgms_test__';
+      localStorage.setItem(testKey, '1');
+      localStorage.removeItem(testKey);
+      return true;
+    }catch(err){
+      return false;
+    }
+  }
+  persistenceAvailable = isLocalStorageAvailable();
+
+  const storage = {
+    get(key){
+      if(persistenceAvailable){
+        try{ return localStorage.getItem(key); }catch(err){ persistenceAvailable = false; }
+      }
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+    },
+    set(key, value){
+      if(persistenceAvailable){
+        try{ localStorage.setItem(key, value); return; }catch(err){ persistenceAvailable = false; }
+      }
+      memoryStore[key] = value;
+    }
+  };
+
+  function saveToLocalStorage(){
+    try{
+      storage.set(STORAGE_KEY, JSON.stringify(students));
+      storage.set(ID_KEY, String(nextId));
+      if(!persistenceAvailable && !persistenceWarningShown){
+        persistenceWarningShown = true;
+        showToast('info', 'Running in preview mode: changes are kept for this session but won\'t survive a page reload. Download the file and open it in a browser tab to save permanently.');
+      }
+    }catch(err){
+      console.error('Failed to save student data:', err);
+    }
+  }
+
+  function loadFromLocalStorage(){
+    try{
+      const raw = storage.get(STORAGE_KEY);
+      const idRaw = storage.get(ID_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(Array.isArray(parsed)) students = parsed;
+      }
+      if(idRaw){
+        nextId = parseInt(idRaw, 10) || (students.length + 1);
+      } else if(students.length){
+        nextId = Math.max(...students.map(s => s.id)) + 1;
+      }
+    }catch(err){
+      console.error('Failed to load student data:', err);
+      students = [];
+    }
+  }
+
+  /* =============================================================
+     IMPORT / EXPORT
+     ============================================================= */
+  function exportJSON(){
+    if(students.length === 0){ showToast('info', 'No data to export.'); return; }
+    const blob = new Blob([JSON.stringify(students, null, 2)], { type: 'application/json' });
+    triggerDownload(blob, `students_export_${dateStamp()}.json`);
+    showToast('success', 'Data exported as JSON.');
+  }
+
+  function exportCSV(){
+    if(students.length === 0){ showToast('info', 'No data to export.'); return; }
+    const headers = ['ID','Student Name','Roll Number','Subject','Marks','Grade','Status','Date Added'];
+    const rows = students.map(s => [s.id, s.name, s.roll, s.subject, s.marks, s.grade, s.status, formatDate(s.date)]);
+    const csvContent = [headers, ...rows]
+      .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    triggerDownload(blob, `students_export_${dateStamp()}.csv`);
+    showToast('success', 'Data exported as CSV.');
+  }
+
+  function triggerDownload(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(file){
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try{
+        const data = JSON.parse(e.target.result);
+        if(!Array.isArray(data)) throw new Error('Imported data must be an array of student records.');
+
+        if(students.length >= MAX_STUDENTS){
+          showToast('error', `Student limit reached (${MAX_STUDENTS} max). Delete records before importing more.`);
+          return;
+        }
+
+        const validRecords = [];
+        const existingRolls = new Set(students.map(s => s.roll.toLowerCase()));
+        const remainingSlots = MAX_STUDENTS - students.length;
+        let skippedForCapacity = 0;
+
+        data.forEach(item => {
+          if(validRecords.length >= remainingSlots){ skippedForCapacity++; return; } // roster would exceed the cap
+
+          const name = String(item.name || '').trim();
+          const roll = String(item.roll || '').trim();
+          const subject = String(item.subject || '').trim();
+          const marks = parseFloat(item.marks);
+
+          if(!name || !roll || !subject || isNaN(marks) || marks < 0 || marks > 100) return; // skip invalid
+          if(existingRolls.has(roll.toLowerCase())) return; // skip duplicates
+
+          const grade = calculateGrade(marks);
+          const status = calculateStatus(grade);
+          validRecords.push({
+            id: nextId++,
+            name, roll, subject, marks, grade, status,
+            date: item.date && !isNaN(Date.parse(item.date)) ? item.date : new Date().toISOString()
+          });
+          existingRolls.add(roll.toLowerCase());
+        });
+
+        if(validRecords.length === 0){
+          showToast('error', 'No valid records found in the imported file.');
+          return;
+        }
+
+        students = students.concat(validRecords);
+        saveToLocalStorage();
+        renderAll();
+        const capNote = skippedForCapacity > 0 ? ` (${skippedForCapacity} skipped — ${MAX_STUDENTS} student limit)` : '';
+        showToast('success', `Imported ${validRecords.length} record(s) successfully.${capNote}`);
+      }catch(err){
+        console.error(err);
+        showToast('error', 'Import failed: invalid JSON file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+  document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+  document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
+  document.getElementById('importFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(file) importJSON(file);
+    e.target.value = '';
+  });
+
+  /* =============================================================
+     PRINT REPORT
+     ============================================================= */
+  function printReport(){
+    window.print();
+  }
+  document.getElementById('printBtn').addEventListener('click', printReport);
+
+  /* =============================================================
+     TOAST NOTIFICATIONS
+     ============================================================= */
+  function showToast(type, message){
+    const icons = { success:'✅', error:'⚠️', info:'ℹ️' };
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${escapeHtml(message)}</span>`;
+    toastContainer.appendChild(toast);
+    setTimeout(() => toast.remove(), 3050);
+  }
+
+  /* =============================================================
+     CONFIRMATION MODAL
+     ============================================================= */
+  function showConfirmation(title, message, onConfirm){
+    modalTitle.textContent = title;
+    modalMessage.textContent = message;
+    confirmCallback = onConfirm;
+    modalOverlay.classList.add('active');
+    modalConfirmBtn.focus();
+  }
+
+  function hideConfirmation(){
+    modalOverlay.classList.remove('active');
+    confirmCallback = null;
+  }
+
+  modalConfirmBtn.addEventListener('click', () => {
+    if(typeof confirmCallback === 'function') confirmCallback();
+    hideConfirmation();
+  });
+  modalCancelBtn.addEventListener('click', hideConfirmation);
+  modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) hideConfirmation(); });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && modalOverlay.classList.contains('active')) hideConfirmation();
+  });
+
+  /* =============================================================
+     UTILITIES
+     ============================================================= */
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = String(str);
+    return div.innerHTML;
+  }
+
+  function formatDate(iso){
+    const d = new Date(iso);
+    if(isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+  }
+
+  function dateStamp(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  /* =============================================================
+     MASTER RENDER
+     ============================================================= */
+  function renderAll(){
+    renderDashboard();
+    renderTopperSection();
+    renderStatistics();
+    renderCharts();
+    renderTable();
+    updateCapacityUI();
+  }
+
+  /* =============================================================
+     DUMMY DATA (seeded only when no saved data exists)
+     ============================================================= */
+  function seedDummyData(){
+    const dummy = [
+      { name:'Ava Thompson',     roll:'R-1001', subject:'Mathematics',       marks:96 },
+      { name:'Liam Johnson',     roll:'R-1002', subject:'Physics',           marks:88 },
+      { name:'Sophia Martinez',  roll:'R-1003', subject:'Chemistry',         marks:73 },
+      { name:'Noah Williams',    roll:'R-1004', subject:'English Literature',marks:45 },
+      { name:'Isabella Brown',   roll:'R-1005', subject:'Biology',           marks:91 },
+      { name:'Mason Davis',      roll:'R-1006', subject:'Computer Science',  marks:82 },
+      { name:'Mia Garcia',       roll:'R-1007', subject:'History',           marks:67 },
+      { name:'Ethan Rodriguez',  roll:'R-1008', subject:'Geography',         marks:58 },
+      { name:'Amelia Wilson',    roll:'R-1009', subject:'Mathematics',       marks:39 },
+      { name:'James Anderson',   roll:'R-1010', subject:'Physics',           marks:77 },
+      { name:'Charlotte Thomas', roll:'R-1011', subject:'Chemistry',         marks:85 },
+      { name:'Benjamin Taylor',  roll:'R-1012', subject:'Biology',           marks:62 },
+      { name:'Harper Moore',     roll:'R-1013', subject:'Computer Science',  marks:99 },
+      { name:'Lucas Jackson',    roll:'R-1014', subject:'English Literature',marks:71 },
+      { name:'Evelyn White',     roll:'R-1015', subject:'History',           marks:54 },
+      { name:'Alexander Harris', roll:'R-1016', subject:'Geography',         marks:80 },
+      { name:'Abigail Martin',   roll:'R-1017', subject:'Mathematics',       marks:66 },
+      { name:'Henry Thompson',   roll:'R-1018', subject:'Physics',           marks:48 },
+      { name:'Emily Clark',      roll:'R-1019', subject:'Chemistry',         marks:93 },
+      { name:'Daniel Lewis',     roll:'R-1020', subject:'Biology',           marks:75 },
+      { name:'Ella Walker',      roll:'R-1021', subject:'Computer Science',  marks:89 },
+      { name:'Michael Hall',     roll:'R-1022', subject:'English Literature',marks:57 }
+    ];
+
+    // Spread dates over the past few weeks so "Newest/Oldest" sorting has variety
+    const now = Date.now();
+    students = dummy.map((d, i) => {
+      const grade = calculateGrade(d.marks);
+      const status = calculateStatus(grade);
+      const daysAgo = (dummy.length - i) * 1.5;
+      return {
+        id: nextId++,
+        name: d.name,
+        roll: d.roll,
+        subject: d.subject,
+        marks: d.marks,
+        grade,
+        status,
+        date: new Date(now - daysAgo * 24 * 60 * 60 * 1000).toISOString()
+      };
+    });
+    saveToLocalStorage();
+  }
+
+  /* =============================================================
+     INIT
+     ============================================================= */
+  function init(){
+    loadFromLocalStorage();
+    if(students.length === 0){
+      seedDummyData();
+    }
+    renderAll();
+
+    // hide loader once ready
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+      }, 500);
+    });
+    // fallback in case 'load' already fired
+    setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1800);
+  }
+
+  init();
+})();
+</script>
+
+
+<span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span><span id="PING_CONTENT_DLS_POPUP" style="display: none;"></span><div style="background-color: transparent; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; bottom: 15px; display: block; margin: 0px; opacity: 1; padding: 0px; position: fixed; right: 15px; z-index: 2147483647;"><template shadowrootmode="closed"><style>/*!
+ * 
+ *     MCAFEE RESTRICTED CONFIDENTIAL
+ *     Copyright (c) 2026 McAfee, LLC
+ *
+ *     The source code contained or described herein and all documents related
+ *     to the source code ("Material") are owned by McAfee or its
+ *     suppliers or licensors. Title to the Material remains with McAfee
+ *     or its suppliers and licensors. The Material contains trade
+ *     secrets and proprietary and confidential information of McAfee or its
+ *     suppliers and licensors. The Material is protected by worldwide copyright
+ *     and trade secret laws and treaty provisions. No part of the Material may
+ *     be used, copied, reproduced, modified, published, uploaded, posted,
+ *     transmitted, distributed, or disclosed in any way without McAfee's prior
+ *     express written permission.
+ *
+ *     No license under any patent, copyright, trade secret or other intellectual
+ *     property right is granted to or conferred upon you by disclosure or
+ *     delivery of the Materials, either expressly, by implication, inducement,
+ *     estoppel or otherwise. Any license under such intellectual property rights
+ *     must be expressed and approved by McAfee in writing.
+ *
+ */
+@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-Thin.ttf") format("truetype");font-weight:100;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-ThinItalic.ttf") format("truetype");font-weight:100;font-style:italic}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-ExtraLight.ttf") format("truetype");font-weight:200;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-ExtraLightItalic.ttf") format("truetype");font-weight:200;font-style:italic}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-Light.ttf") format("truetype");font-weight:300;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-LightItalic.ttf") format("truetype");font-weight:300;font-style:italic}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-Regular.ttf") format("truetype");font-weight:400;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-Italic.ttf") format("truetype");font-weight:400;font-style:italic}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-Medium.ttf") format("truetype");font-weight:500;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-MediumItalic.ttf") format("truetype");font-weight:500;font-style:italic}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-SemiBoldItalic.ttf") format("truetype");font-weight:600;font-style:italic}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-Bold.ttf") format("truetype");font-weight:700;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-ExtraBold.ttf") format("truetype");font-weight:800;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-ExtraBoldItalic.ttf") format("truetype");font-weight:800;font-style:italic}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-Black.ttf") format("truetype");font-weight:900;font-style:normal}@font-face{font-family:"McAfeePoppins";src:url("../../../fonts/Poppins-BlackItalic.ttf") format("truetype");font-weight:900;font-style:italic}*{border:0;box-sizing:border-box;font:inherit;font-family:"McAfeePoppins",Helvetica,Arial;font-size:100%;margin:0;padding:0;vertical-align:baseline;outline:none}article,aside,details,figcaption,figure,footer,header,hgroup,menu,nav,section{display:block}html,body{background-color:#f5f6fa;font-family:"McAfeePoppins",Helvetica,Arial;line-height:1;height:100%;width:100%}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:after,blockquote:before,q:after,q:before{content:"";content:none}table{border-collapse:collapse;border-spacing:0}b{font-weight:bold}img{display:block}.dls__container{align-items:center;display:flex;margin:0 auto;margin-top:50px;position:relative}.dls__popup__expanded{align-items:center;overflow:hidden;border-radius:100px;cursor:pointer;display:flex;left:0;padding:15px;position:absolute;height:95px;width:383px;background-color:#fff;transition:all .3s ease-in-out}.dls__popup__expanded .dls__icon{height:65px;width:73px}.content{margin-left:12px}.content .content__images{display:flex;align-items:center;width:250px}.content .content__images .seperator__line{margin-left:5px;margin-right:10px}.content .content__images #dls_close_icon{cursor:pointer;margin-left:auto;margin-right:0px}.content p{font-family:"McAfeePoppins",Helvetica,Arial;font-weight:"400";font-size:14px;line-height:20px;margin-top:8px;color:#4258ff;width:250px;cursor:pointer}.shield{overflow:hidden;box-shadow:0px 2px 4px 0px rgba(33,41,52,.12),0px -1px 2px 0px rgba(0,0,0,.08);align-items:center;border-radius:100px;bottom:0;display:flex;height:95px;justify-content:center;position:absolute;right:0;width:383px;transition:all .3s ease-in-out}.shield__circle{display:flex;justify-content:center;align-items:center;width:55px;height:55px;background-color:#c01818;transition:all .6s ease-in-out .2s;z-index:1;opacity:0}
+
+/*# sourceMappingURL=../sourceMap/chrome/css/download_scan_popup.css.map*/</style><div class="dls__container">
+  <div class="shield" style="background: transparent; opacity: 0.1; display: none;">
+    <div class="shield__circle" style="opacity: 1;">
+      <img src="chrome-extension://fheoggkfdfchfphceeifdbepaooicaho/images/download_scan/mcafee_logo_white.svg?secret=ldzrm2" x-mcsrc="" id="dls_ballon_icon" x-mcsrcparsed="true">
+    </div>
+    <div class="dls__popup__expanded" style="opacity: 0;">
+      <img src="chrome-extension://fheoggkfdfchfphceeifdbepaooicaho/images/download_scan/download_scan_icon.svg?secret=ldzrm2" x-mcsrc="" class="dls__icon" x-mcsrcparsed="true">
+      <div class="content">
+        <div class="content__images">
+          <img src="chrome-extension://fheoggkfdfchfphceeifdbepaooicaho/images/download_scan/mcafee_logo_red.svg?secret=ldzrm2" x-mcsrc="" id="dls_mcafee_logo" x-mcsrcparsed="true">
+          <img src="chrome-extension://fheoggkfdfchfphceeifdbepaooicaho/images/download_scan/seperator_line.svg?secret=ldzrm2" x-mcsrc="" class="seperator__line" x-mcsrcparsed="true">
+          <img src="chrome-extension://fheoggkfdfchfphceeifdbepaooicaho/images/download_scan/webadvisor.svg?secret=ldzrm2" x-mcsrc="" x-mcsrcparsed="true">
+          <img src="chrome-extension://fheoggkfdfchfphceeifdbepaooicaho/images/download_scan/close-outline.svg?secret=ldzrm2" x-mcsrc="" id="dls_close_icon" x-mcsrcparsed="true">
+        </div>
+        <p id="download_scan_popup_expanded_descriptions">Your download's being scanned. We'll let you know if there's an issue.</p>
+      </div>
+    </div>
+  </div>
+</div><style>/*!
+ * 
+ *     MCAFEE RESTRICTED CONFIDENTIAL
+ *     Copyright (c) 2026 McAfee, LLC
+ *
+ *     The source code contained or described herein and all documents related
+ *     to the source code ("Material") are owned by McAfee or its
+ *     suppliers or licensors. Title to the Material remains with McAfee
+ *     or its suppliers and licensors. The Material contains trade
+ *     secrets and proprietary and confidential information of McAfee or its
+ *     suppliers and licensors. The Material is protected by worldwide copyright
+ *     and trade secret laws and treaty provisions. No part of the Material may
+ *     be used, copied, reproduced, modified, published, uploaded, posted,
+ *     transmitted, distributed, or disclosed in any way without McAfee's prior
+ *     express written permission.
+ *
+ *     No license under any patent, copyright, trade secret or other intellectual
+ *     property right is granted to or conferred upon you by disclosure or
+ *     delivery of the Materials, either expressly, by implication, inducement,
+ *     estoppel or otherwise. Any license under such intellectual property rights
+ *     must be expressed and approved by McAfee in writing.
+ *
+ */
+.mc-interactive-balloon{position:absolute;right:-50px;bottom:8px;box-shadow:rgba(0,0,0,.12) 0px 0px 10px;height:40px;width:40px;background:#1671ee;border-radius:20px;display:flex;justify-content:center;align-items:center}
+
+/*# sourceMappingURL=../sourceMap/chrome/css/interactive_balloon.css.map*/</style></template></div></body></html>
